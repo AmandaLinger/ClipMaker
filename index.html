@@ -14,15 +14,66 @@
 
 <script type="text/javascript">  
 
+const app = {
+  transcriptionURL: '',
+  public_id: '',
+  version: '',
+  maxRetries: 30,
+  retryDelayMs: 2000,
+
+  getTranscriptionURL: function() {
+    if (!this.public_id) return null;
+    const v = this.version || `v${Date.now()}`;
+    return `https://res.cloudinary.com/${config.cloudName}/raw/upload/${v}/${this.public_id}.transcript`;
+  },
+
+  waitForTranscription: async function() {
+    const url = this.getTranscriptionURL();
+    if (!url) throw new Error('public_id não definido. Faça upload antes de buscar transcrição.');
+
+    for (let attempt = 1; attempt <= this.maxRetries; attempt += 1) {
+      try {
+        const res = await fetch(url, { method: 'GET' });
+        if (res.ok) {
+          const text = await res.text();
+          this.transcriptionURL = url;
+          return text;
+        }
+        console.debug(`Transcrição não pronta (tentativa ${attempt}): status ${res.status}`);
+      } catch (err) {
+        console.debug(`Erro no polling de transcrição (tentativa ${attempt}):`, err);
+      }
+
+      if (attempt < this.maxRetries) {
+        await new Promise(resolve => setTimeout(resolve, this.retryDelayMs));
+      }
+    }
+
+    throw new Error(`Transcrição não disponível após ${this.maxRetries} tentativas.`);
+  },
+
+  getTranscription: async () => {
+    const response = await fetch(app.getTranscriptionURL)
+    return response.text()
+  },
+
+  getViralMoment: async () => {
+    const transcription = await app.getTranscription()
+  }
+};
+
 const config = {
   cloudName: 'dtyfe0zej',
   uploadPreset: 'upload_nlw'
 }
 var myWidget = cloudinary.createUploadWidget(
   config, 
-  (error, result) => { 
+  async(error, result) => { 
+    console.log('error: ',error)
     if (!error && result && result.event === "success") { 
       console.log('Done! Here is the image info: ', result.info); 
+      app.public_id = result.info.public_id
+      const isRead = await app.waitForTranscription
     }
   }
 )
