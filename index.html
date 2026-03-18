@@ -3,15 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=h1, initial-scale=1.0">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <title>ClipMaker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>ClipMaker</h1>
+    <div class="container">
+      
+      <div>
+        <h1>ClipMaker</h1>
+        <h2>Detecte o momento <strong>mais viral</strong> do seu vídeo</h2>
+      </div>
 
-    <input id="apiKey" type="text" placeholder="Coloque sua chave de API do Gemini">
-    <button id="uploadWidget" class="cloudinary-button">Upload files</button>
-    <div id="status"></div>
-    <video id="video" src="" controls></video>
+      <input id="apiKey" type="password" placeholder="Coloque sua chave de API do Gemini">
+      <button id="uploadWidget" class="cloudinary-button">Upload files</button>
+      <p id="status"></p>
+      <video id="video" src="" controls></video>
+    </div>
 
 <script src="https://upload-widget.cloudinary.com/latest/global/all.js" type="text/javascript"></script>  
 

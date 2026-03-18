@@ -1,0 +1,77 @@
+*{
+    padding: 0px 40px;
+    font-family: 'Inter',sans-serif;
+}
+
+h1{
+    color: white;
+    margin: 0px;
+    text-align: center;
+}
+h2, strong{
+    padding: 0px;
+    font-size: 14px;
+    margin: 0px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.58);
+}
+
+strong{
+    color: rgba(255, 255, 255, 0.87);
+}
+body{
+    height: 95vh; 
+    background-image: url("bg-01.jpg");
+    background-size: 120%;
+    background-repeat: no-repeat;
+
+
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+}
+
+body .container{
+    padding: 24px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    max-width: 400px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    gap: 24px;
+}
+#apiKey{
+    display: block;
+    height: 30px;
+    width: 280px;
+
+    background: transparent;
+    border: 2px solid white;
+    border-radius: 4px;
+}
+input::placeholder{
+    color: white;
+    text-align: center;
+}
+#apiKey:focus {
+    outline: none; /* remove borda padrão */
+    border-color: #FF348E;
+    box-shadow: 0 0 5px rgba(255, 0, 208, 0.3);
+    color: white;
+}
+
+#uploadWidget{
+    background: transparent;
+    border: 2px solid white;
+    width: 360px;
+    height: 50px;
+    border-radius: 50px;
+}
