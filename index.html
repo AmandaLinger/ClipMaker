@@ -8,11 +8,21 @@
 <body>
     <h1>ClipMaker</h1>
 
-    <button id="upload_widget" class="cloudinary-button">Upload files</button>
+    <input id="apiKey" type="text" placeholder="Coloque sua chave de API do Gemini">
+    <button id="uploadWidget" class="cloudinary-button">Upload files</button>
+    <div id="status"></div>
+    <video id="video" src="" controls></video>
 
 <script src="https://upload-widget.cloudinary.com/latest/global/all.js" type="text/javascript"></script>  
 
 <script type="text/javascript">  
+
+const el = {
+  status: document.getElementById('status'),
+  video: document.getElementById('video'),
+  apiKey: document.getElementById('apiKey'),
+  button: document.getElementById('uploadWidget')
+}
 
 const app = {
   transcriptionURL: '',
@@ -59,8 +69,72 @@ const app = {
 
   getViralMoment: async () => {
     const transcription = await app.getTranscription()
+    const model = 'gemini-3-flash-preview'
+    const endpointGemini = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
+    const prompt = `
+      Role: You are a professional video editor specializing in viral content.
+      Task: Analyze the transcription below and identify the most engaging, funny, or surprising segment.
+      Constraints:
+      1. Duration: Minimum 30 seconds, Maximum 60 seconds.
+      2. Format: Return ONLY the start and end string for Cloudinary. Format: so_<start_seconds>,eo_<end_seconds>
+      3. Examples: "so_10,eo_20" or "so_12.5,eo_45.2"
+      4. CRITICAL: Do not use markdown, do not use quotes, do not explain. Return ONLY the raw string.
+
+      Transcription:
+      ${transcription}
+    `
+
+    const headers = {
+      'x-goog-api-key': el.apiKey.value,
+      'Content-type': 'application/json'
+    }
+
+    const contents = [
+      {
+        parts: [
+          {
+            text: prompt
+          }
+        ]
+      }
+    ]
+
+    const maxRetries = 3
+    const retryDelayMs = 2000
+
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        const response = await fetch(endpointGemini, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ contents })
+        })
+
+        if (!response.ok) {
+          const body = await response.text().catch(() => '')
+          throw new Error(`Gemini API status ${response.status}: ${body}`)
+        }
+
+        const data = await response.json()
+        const rawText = data.candidates[0].content.parts[0].text
+        return rawText.replace(/```/g, '') /// retorna o texto da variavel rawText e retira as ```
+        .replace(/json/g, "")/// retira a palavra json
+        .trim() /// retira espaços
+      } catch (error) {
+        const isLastAtttempt = attempt === maxRetries
+        console.error(`Gemini request failed (attempt ${attempt} of ${maxRetries})`, error.message)
+
+        if (isLastAtttempt) {
+          throw error
+        }
+
+        await new Promise(resolve => setTimeout(resolve, retryDelayMs))
+      }
+    }
   }
 };
+
+
 
 const config = {
   cloudName: 'dtyfe0zej',
@@ -73,13 +147,30 @@ var myWidget = cloudinary.createUploadWidget(
     if (!error && result && result.event === "success") { 
       console.log('Done! Here is the image info: ', result.info); 
       app.public_id = result.info.public_id
-      const isRead = await app.waitForTranscription
+      
+      try{
+        const isReady = await app.waitForTranscription
+        if (!isReady){throw new Error('erro ao buscar transcrição')} ///o "throw " faz parar 
+
+        const viralMoment = await app.getViralMoment()
+        const viralMomentURL = `https://res.cloudinary.com/${config.cloudName}/video/upload/${viralMoment}/${app.public_id}.mp4`
+        console.log({ viralMoment })
+        el.video.setAttribute('src', viralMomentURL)
+
+      } catch(error) {
+        console.log({error})
+      }
     }
   }
 )
 
-document.getElementById("upload_widget").addEventListener("click", function(){  /*Adiciona um "ouvinte" (listener) para o evento de clique (click) nesse botão.
-                                                                                    Assim, quando o usuário clicar, a função interna é executada.*/
+el.button.addEventListener("click",() => {  ///Adiciona um "ouvinte" (listener) para o evento de clique (click) nesse botão.
+                                            ///Assim, quando o usuário clicar, a função interna é executada.
+    if(!el.apiKey.value){
+      alert('Por favor, insira sua API do Gemini primeiro')
+      el.apiKey.focus()
+      return
+    }
     myWidget.open();
   }, false);
 </script>
