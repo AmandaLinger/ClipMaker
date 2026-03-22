@@ -63,9 +63,15 @@ input::placeholder{
 }
 #apiKey:focus {
     outline: none; /* remove borda padrão */
-    border-color: #FF348E;
-    box-shadow: 0 0 5px rgba(255, 0, 208, 0.3);
+    border-color: #ffff;
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.62);
     color: white;
+}
+
+#status{
+    color: white;
+    font-family: 'Inter',sans-serif;
+    text-align: center;
 }
 
 #uploadWidget{
@@ -74,4 +80,13 @@ input::placeholder{
     width: 360px;
     height: 50px;
     border-radius: 50px;
+}
+#uploadWidget:hover{
+    transform: translateY(-3px);
+    transition: transform 0.3s ease-in-out;
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.62);
+}
+
+#video{
+    height: 200px;
 }
